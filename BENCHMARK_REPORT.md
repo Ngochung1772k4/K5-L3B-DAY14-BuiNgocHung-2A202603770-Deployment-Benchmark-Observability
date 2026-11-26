@@ -2,7 +2,7 @@
 
 > Mọi con số dưới đây được trích xuất trực tiếp từ các file JSON trong `reports/`, CSV trong `benchmark-results/` và ảnh chụp trong `screenshots/`.
 
-**Họ tên:** Bùi Ngọc Hưng (MSSV: 2A202603770)  
+**Họ tên:** Bùi Ngọc Hùng (MSSV: 2A202603770)  
 **Ngày chạy:** 2026-11-26  
 **Môi trường:** Windows + WSL2 (`Ubuntu-24.04`, `Python 3.12.3`), Docker Desktop 29.4.3
 
