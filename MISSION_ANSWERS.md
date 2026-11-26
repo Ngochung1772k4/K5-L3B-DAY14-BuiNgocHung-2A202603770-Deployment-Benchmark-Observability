@@ -246,9 +246,17 @@ Sau khi test đã dọn sạch stack bằng `docker compose -p k5-day14-docker d
 
 ### Exercise 3.2 (Nền tảng chính): Deploy Agent Part 6 (`06-lab-complete/`) lên Render
 
-- **Platform:** Render (`runtime: docker`, kết nối Render Key Value / Redis cho `REDIS_URL`)
-- **Public URL:** *(Đang cập nhật sau khi deploy xong trên Render Dashboard — chi tiết xem `DEPLOYMENT.md`)*
-- **Screenshots:** `screenshots/dashboard.png`, `screenshots/running.png`, `screenshots/test.png`
+- **Platform:** Render (`runtime: docker`, Root Directory: `06-lab-complete`, Region: `Singapore`, kết nối Render Key Value `day14-agent-redis` cho `REDIS_URL`)
+- **Public URL:** https://k5-l3b-day14-buingochung-2a202603770.onrender.com (chi tiết xem [DEPLOYMENT.md](DEPLOYMENT.md))
+- **Kết quả kiểm thử trực tiếp URL public:**
+  - `GET /health` → `200 OK` (`{"status":"ok","environment":"production","version":"1.0.0",...}`)
+  - `GET /ready` → `200 OK` (`{"status":"ready","redis":"connected"}`)
+  - `POST /ask` (không có `X-API-Key`) → `401 Unauthorized` (`{"detail":"Invalid or missing API key"}`)
+  - `POST /ask` (có `X-API-Key` hợp lệ) → `200 OK` (xem ảnh `screenshots/test.png`)
+- **Screenshots:**
+  - [Dashboard](screenshots/dashboard.png)
+  - [Service running](screenshots/running.png)
+  - [Test results](screenshots/test.png)
 
 ---
 
@@ -603,3 +611,11 @@ Req 6: X-Served-By: 172.20.0.4:8000 | instance=instance-b92e5a redis=True
   - *Hỏi gì:* Nhờ AI phân tích yêu cầu hợp đồng trong `06-lab-complete/README.md` và `check_production_ready.py`, sau đó hỗ trợ hoàn thiện các file TODO trong `app/`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, `railway.toml`, `render.yaml`.
   - *Nhận gì:* Mã nguồn hoàn chỉnh cho 6 module trong `app/` (config env, Redis client lazy, API key auth dùng `secrets.compare_digest`, sliding-window rate limiter bằng Redis Lua script, cost guard theo ngày/tháng trên Redis, JSON logger & lifespan graceful shutdown) và cấu hình Docker/deploy multi-stage.
   - *Tự kiểm tra & xác minh:* Cài dependencies vào venv WSL2 (`os.name=posix`), chạy bản đầy đủ `python check_production_ready.py` (không sửa script chấm) đạt `PASS 12/12` (`43/43 checks passed`), xác nhận image chỉ `69 MB` và `docker stop` thoát `exit code 0` trong `0.8s`.
+- **CP6 (chuẩn bị Render) & CP7 (Part 7 Bước 1 — Benchmark local):**
+  - *Hỏi gì:* Nhờ AI cập nhật `render.yaml` hỗ trợ Key Value Redis, so sánh `railway.toml` vs `render.yaml`, phân tích pipeline Cloud Run, thêm metric `agent_question_length_chars`, chạy toàn bộ load test & eval local và tạo CI quality gate `.github/workflows/eval.yml`.
+  - *Nhận gì:* Cấu hình `render.yaml` mới, nội dung lý thuyết Part 3, đoạn code Histogram `agent_question_length_chars`, 2 entry `KNOWLEDGE_BASE` bổ sung cho `jwt` và `hpa`, workflow CI và bản nháp `BENCHMARK_REPORT.md`.
+  - *Tự kiểm tra & xác minh:* Tự tạo Render Key Value (`day14-agent-redis`) và Web Service (`06-lab-complete`, Docker, Singapore) trên Render Dashboard, sinh `AGENT_API_KEY` bảo mật trên Render, kiểm chứng đủ 4 lệnh CP6 (`200`, `200`, `401`, `200`) và chụp 3 ảnh (`dashboard.png`, `running.png`, `test.png`). Chạy thật toàn bộ 7 bài `load_test.py` và 3 bài `run_eval.py` (`eval_v2_fixed` đạt `23/23` — `100%`, `0 regression`, không sửa `golden_dataset.jsonl`), copy đủ 10 file JSON ra `reports/`.
+- **CP8 (Part 7 Bước 2 — Observability stack Docker & Hoàn thiện nộp bài):**
+  - *Hỏi gì:* Nhờ AI hỗ trợ dựng stack Observability (`06-lab-complete/benchmark-observability/production/`), khắc phục lỗi Docker Hub 429 & `ModuleNotFoundError: uvicorn` trong Dockerfile mẫu, chạy benchmark Locust headless `scale_1` vs `scale_3`, kiểm thử `promtool`, trích xuất slow/error trace khớp JSON log và chạy thí nghiệm fault injection kích alert.
+  - *Nhận gì:* Bổ sung `ENV PYTHONUSERBASE=/home/agent/.local` vào `production/Dockerfile`, kịch bản chạy `promtool`, Locust headless (`scale_1_stats.csv`, `scale_3_stats.csv`), fault injection và hoàn thiện mục 4–6 của `BENCHMARK_REPORT.md`.
+  - *Tự kiểm tra & xác minh:* Tự mở trực tiếp Prometheus, Grafana và Jaeger trên trình duyệt xác minh cả 4/4 alerts đang `FIRING`, kiểm tra biểu đồ 4 Golden Signals, đối chiếu trace `3ab837c836d258df19e94406b37856fb` (`1694.9 ms`, span `chat mock-llm-small` `1668.5 ms`) và trace lỗi `f00f184c0c420211f04510c095fa91d1`, chụp đủ 4 ảnh vào `screenshots/` và đối chiếu mọi con số trong `BENCHMARK_REPORT.md` khớp file CSV/JSON.
